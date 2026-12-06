@@ -280,6 +280,11 @@ const home = import.meta.env.BASE_URL.replace(/\/$/, '') + '/';
       p, ul, ol { margin: 0.85em 0; }
       li { margin: 0.3em 0; }
       img { max-width: 100%; height: auto; border-radius: 8px; }
+      /* 테마별 그림: 라이트용과 다크용 두 장을 넣고 테마에 맞는 쪽만 보인다.
+         <img>로 불린 SVG는 data-theme을 못 보기 때문이다. 두 장은 scripts/sketch-theme.py 로 만든다. */
+      .only-dark { display: none; }
+      html[data-theme='dark'] .only-light { display: none; }
+      html[data-theme='dark'] .only-dark { display: inline; }
       hr { border: 0; border-top: 1px solid var(--border); margin: 2.2em 0; }
 
       blockquote {

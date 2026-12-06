@@ -33,6 +33,8 @@ public/                         # 그대로 서빙되는 파일. URL = /blog/<�
   <슬러그>/*.md                 #   글에서 링크하는 첨부 원문
 scripts/                        # 도해 생성기 등 (빌드에 안 들어감)
 social/                         # 배포 초안(LinkedIn 등). 빌드 안 됨
+work/                           # 블로그 밖 작업(문서 번역 실행 등). git 추적 안 함(.gitignore)
+                                #   세션 작업 폴더 안이라 자동 모드에서 파일 쓰기가 분류기를 거치지 않는다
 ```
 
 ## 3. 글 추가 규칙
@@ -93,6 +95,7 @@ social/                         # 배포 초안(LinkedIn 등). 빌드 안 됨
   - ⚠️ **`prefers-color-scheme`으로 다크모드를 처리하지 말 것.** 이 사이트의 테마는 OS 설정이 아니라 **`<html data-theme>` 수동 토글**(localStorage, `Layout.astro`)이다. `<img>`로 불린 SVG는 별개 문서라 그 `data-theme`을 볼 수 없고 OS 설정만 안다 → *"OS는 다크인데 사이트는 라이트"* 에서 **도해만 뒤집힌다.** 선 그림은 티가 덜 나지만 **면이 큰 도해는 검은 박스**가 된다(실제로 겪었다).
   - 대신 **중립 팔레트**로 그린다: 면은 전부 **반투명**(`fill-opacity`)이라 배경이 비쳐 보이게 하고, 글자·선은 양쪽 배경에서 대비 3:1 이상인 중간 톤(`#6b7280`·`#8a99ad`)과 강조색(`#3b82f6`·`#dc5a47`)만 쓴다. 예: `scripts/gen-llm-agents-svg.py`.
   - `marker`의 `fill="currentColor"`는 `color`가 없으면 **검정으로 떨어진다** — 색을 명시할 것.
+  - **중립 팔레트로 안 되는 그림**(손그림 스케치처럼 진한 잉크 선이 핵심인 것)은 **라이트용과 다크용 두 장**을 만들어 둘 다 넣는다: `<img class="only-light" …>` + `<img class="only-dark" …>`. `Layout.astro`의 CSS가 `data-theme`에 맞는 쪽만 보인다. 손그림은 `python3 scripts/sketch-theme.py <입력.svg> <출력 폴더> <이름>`이 흰 바탕을 지우고 다크용 색을 바꿔 두 장을 만든다(모르는 색이 나오면 멈춘다 — 표에 다크용 색을 넣을 것).
   - 사진·스크린샷 같은 **래스터**를 넣게 되면 그때는 `src/assets/`에 두고 마크다운에서 상대경로로 참조한다(Astro가 최적화·해시 처리). 루트 `assets/`는 쓰지 않는다(빈 스캐폴드였고 제거했다).
   - 곡선처럼 **계산으로 그린 도해는 생성 스크립트를 `scripts/`에 남긴다** — 점 좌표가 수백 개라 손으로 못 고친다. 예: `scripts/gen-distillation-svg.py`.
 - **이메일**: `luxsoft.kr@gmail.com`. 템플릿에서 `data-user`/`data-domain`로 난독화 → 생주소를 정적 HTML에 박지 말 것.
@@ -114,6 +117,7 @@ social/                         # 배포 초안(LinkedIn 등). 빌드 안 됨
 - `main`에 push → GitHub Actions가 자동 빌드·배포.
 - **push는 SSH**(`git@github.com:daehyoung/blog.git`). 샌드박스 환경에선 네트워크 때문에 `dangerouslyDisableSandbox`로 실행.
 - Pages Source는 **GitHub Actions**여야 함(Settings → Pages).
+- ⚠️ **저장소에 60일 넘게 커밋이 없으면 GitHub가 배포 워크플로를 끈다**(`disabled_inactivity`). 그러면 push 해도 배포가 돌지 않고 예약 발행 cron 도 멈춘다 -- 2026-12-07 에 겪었다(8/2 뒤로 커밋이 없어 10/1 이 마지막 cron 이었고, 새 글을 push 했는데 404). push 뒤에 `gh api 'repos/daehyoung/blog/actions/workflows' --jq '.workflows[]|[.name,.state]|@tsv'` 로 상태를 보고, 꺼져 있으면 `gh workflow enable deploy.yml -R daehyoung/blog` 다음 `gh workflow run deploy.yml -R daehyoung/blog`. 배포가 끝나면 글 주소가 200 인지 `curl` 로 확인한다.
 
 ## 7. 세션 종료 시
 

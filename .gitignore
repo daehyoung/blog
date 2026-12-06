@@ -13,3 +13,5 @@ npm-debug.log*
 .DS_Store
 # 작성 중 초안 (완성 후 content/posts/로 이동)
 content/drafts/
+# 블로그 밖 작업(문서 번역 실행 등). 공개 저장소라 올리지 않는다
+work/
