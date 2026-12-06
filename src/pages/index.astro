@@ -32,8 +32,10 @@ for (const arr of seriesMap.values()) {
 const seriesList = [...seriesMap.entries()]
   .map(([name, parts]) => {
     // 개요 = series_order가 없는 글. 없으면 첫 편을 진입점으로 쓴다.
-    const entry = parts.find((p) => p.data.series_order == null) ?? parts[0];
-    const episodes = parts.filter((p) => p !== entry).length;
+    const overview = parts.find((p) => p.data.series_order == null);
+    const entry = overview ?? parts[0];
+    // 편 수에서 개요만 뺀다. 개요가 없으면 진입점이 된 첫 편도 한 편이다.
+    const episodes = overview ? parts.length - 1 : parts.length;
     const latest = parts.reduce(
       (max, p) => (p.data.date > max ? p.data.date : max),
       parts[0].data.date,
