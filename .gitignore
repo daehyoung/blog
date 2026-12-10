@@ -15,3 +15,9 @@ npm-debug.log*
 content/drafts/
 # 블로그 밖 작업(문서 번역 실행 등). 공개 저장소라 올리지 않는다
 work/
+# 작업 기록(진입점, 작업 등록부, 작업 파일, 작업 로그)과 측정 보고서. 공개 저장소라 올리지 않는다(사용자 2026-12-10 「git 커밋하면 github에 모두 올라가서 작업 로그는 올리면 안되지」)
+current_tasks.md
+docs/tasks.md
+docs/tasks/
+docs/worklog.md
+REPORT.md
