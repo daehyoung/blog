@@ -12,7 +12,7 @@
 고른다. 그 오해를 먼저 끊는 그림이다.
 
 다크모드: 색은 전부 클래스로 주고 @media (prefers-color-scheme: dark)에서 뒤집는다.
-그래서 이 SVG는 반드시 public/ 에 두고 <img>로 불러야 한다(CLAUDE.md §4).
+그래서 이 SVG는 반드시 public/ 에 두고 <img>로 불러야 한다(.claude/rules/figures.md).
 """
 from pathlib import Path
 

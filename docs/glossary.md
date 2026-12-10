@@ -12,30 +12,36 @@
 
 | 이름 | 뜻 | 옛 이름(쓰지 않는다) |
 |---|---|---|
-| **작성 중** | `content/drafts/` 에 있는 글. 컬렉션 밖이라 사이트에 안 뜨고 git 도 추적하지 않는다. `CLAUDE.md` §3.0 | 「미완성 초안」을 posts 에 두고 `draft: true` 로 막는 방식(폐기) |
-| **완성·보류** | `content/posts/` 에 있고 frontmatter 에 `draft: true` 가 있는 글. 다 썼지만 지금은 안 내보낸다. `CLAUDE.md` §3.0 | |
-| **예약 발행** | `content/posts/` 에 있고 `date` 가 미래인 글. KST 기준 `date ≤ 오늘`인 글만 공개하는 `getPublishedPosts()`(`src/lib/posts.ts`)와 일일 cron 이 그날 공개한다. `CLAUDE.md` §3.0, §4 | drip |
+| **작성 중** | `content/drafts/` 에 있는 글. 컬렉션 밖이라 사이트에 안 뜨고 git 도 추적하지 않는다. `.claude/rules/writing.md` 「글의 세 가지 상태」 | 「미완성 초안」을 posts 에 두고 `draft: true` 로 막는 방식(폐기) |
+| **완성·보류** | `content/posts/` 에 있고 frontmatter 에 `draft: true` 가 있는 글. 다 썼지만 지금은 안 내보낸다. `.claude/rules/writing.md` 「글의 세 가지 상태」 | |
+| **예약 발행** | `content/posts/` 에 있고 `date` 가 미래인 글. KST 기준 `date ≤ 오늘`인 글만 공개하는 `getPublishedPosts()`(`src/lib/posts.ts`)와 일일 cron 이 그날 공개한다. `.claude/rules/writing.md` 「글의 세 가지 상태」, `.claude/rules/site.md` 「예약 발행」 | drip |
 | **원본** | 시리즈로 나누기 전의 긴 글. 예: `2026-06-28-llm-agents.md`. `CLAUDE.md` §2 | pillar(옛 문서에서 시리즈에 안 든 긴 글도 pillar 라고 부른 곳이 있다 -- `docs/worklog.md` 07-24 항목) |
 | **단독 글** | frontmatter 에 `series` 가 없는 글. 홈의 「글」 칸에 뜬다 | 단독 pillar |
 | **시리즈** | frontmatter `series` 값이 같은 글 묶음. 홈은 시리즈마다 카드 하나를 둔다(`src/pages/index.astro`). 개요 글이 없으면 첫 편이 카드의 진입점이 된다 | |
 | **개요 글** | 시리즈의 진입점이 되는 글. `series_order` 를 넣지 않는다 -- 넣으면 「N편」 배지가 붙는다. 보통 `00-overview.md` | 들어가며 글 |
-| **`_map.md`** | 시리즈마다 두는 추적 문서. 원본과 나눈 편의 대응, 결정, 상태표를 적는다. `_` 로 시작해서 빌드에서 빠진다. 작업 기록이라 git 도 추적하지 않는다(사용자 2026-12-10). `CLAUDE.md` §3, §4 | |
-| **교차링크** | 다른 글로 거는 본문 링크. 의무가 아니고, 대상 글 본문을 열어 그 내용을 정말 다루는지 확인한 뒤에만 건다. `CLAUDE.md` §3.5 | |
+| **`_map.md`** | 시리즈마다 두는 추적 문서. 원본과 나눈 편의 대응, 결정, 상태표를 적는다. `_` 로 시작해서 빌드에서 빠진다. 작업 기록이라 git 도 추적하지 않는다(사용자 2026-12-10). `.claude/rules/writing.md` 「글 추가 규칙」 2항, `.claude/rules/site.md` 「`_` 접두사 파일」 | |
+| **교차링크** | 다른 글로 거는 본문 링크. 의무가 아니고, 대상 글 본문을 열어 그 내용을 정말 다루는지 확인한 뒤에만 건다. `.claude/rules/writing.md` 「글 추가 규칙」 5항 | |
 
 ### 렌더링 함정
 
 | 이름 | 뜻 | 옛 이름(쓰지 않는다) |
 |---|---|---|
-| **닫히지 않는 강조** | `**명세(유스케이스)**를` 처럼 강조 안쪽이 구두점으로 끝나고 바로 조사가 붙어서 볼드가 닫히지 않고 별표가 그대로 보이는 것. CommonMark right-flanking 규칙 때문이다. `python3 scripts/check-emphasis.py` 가 잡는다. `CLAUDE.md` §4 | |
-| **물결표 취소선** | GFM 이 물결표 하나로도 취소선을 만들어서 `2~3주` 같은 범위 표기가 깨지는 것. `\~` 로 이스케이프한다. 같은 검사기가 잡는다. `CLAUDE.md` §4 | |
+| **닫히지 않는 강조** | `**명세(유스케이스)**를` 처럼 강조 안쪽이 구두점으로 끝나고 바로 조사가 붙어서 볼드가 닫히지 않고 별표가 그대로 보이는 것. CommonMark right-flanking 규칙 때문이다. `python3 scripts/check-emphasis.py` 가 잡는다. `.claude/rules/writing.md` 「렌더링과 본문 규약」 | |
+| **물결표 취소선** | GFM 이 물결표 하나로도 취소선을 만들어서 `2~3주` 같은 범위 표기가 깨지는 것. `\~` 로 이스케이프한다. 같은 검사기가 잡는다. `.claude/rules/writing.md` 「렌더링과 본문 규약」 | |
 
 ### 그림
 
 | 이름 | 뜻 | 옛 이름(쓰지 않는다) |
 |---|---|---|
-| **도해** | 글에 넣는 SVG 그림. `public/<슬러그>/` 에 두고 `/blog/<슬러그>/x.svg` 로 부른다. 계산으로 그린 것은 생성 스크립트를 `scripts/` 에 남긴다. `CLAUDE.md` §4 | |
-| **중립 팔레트** | 라이트와 다크 양쪽 바탕에서 다 보이게 고른 색 묶음. 면은 반투명(`fill-opacity`), 글자와 선은 `#6b7280`, `#8a99ad`, 강조색은 `#3b82f6`, `#dc5a47`. `CLAUDE.md` §4, 예: `scripts/gen-llm-agents-svg.py` | `prefers-color-scheme` 로 다크모드 처리(폐기 -- 사이트 테마는 `<html data-theme>` 수동 토글이다) |
-| **테마별 그림** | 중립 팔레트로 안 되는 그림(손그림처럼 진한 잉크 선이 핵심인 것)을 라이트용과 다크용 두 장으로 넣는 방식. `<img class="only-light">` + `<img class="only-dark">`, CSS 는 `src/layouts/Layout.astro`, 두 장은 `scripts/sketch-theme.py` 가 만든다. `CLAUDE.md` §4 | |
+| **도해** | 글에 넣는 SVG 그림. `public/<슬러그>/` 에 두고 `/blog/<슬러그>/x.svg` 로 부른다. 계산으로 그린 것은 생성 스크립트를 `scripts/` 에 남긴다. `.claude/rules/figures.md` | |
+| **중립 팔레트** | 라이트와 다크 양쪽 바탕에서 다 보이게 고른 색 묶음. 면은 반투명(`fill-opacity`), 글자와 선은 `#6b7280`, `#8a99ad`, 강조색은 `#3b82f6`, `#dc5a47`. `.claude/rules/figures.md`, 예: `scripts/gen-llm-agents-svg.py` | `prefers-color-scheme` 로 다크모드 처리(폐기 -- 사이트 테마는 `<html data-theme>` 수동 토글이다) |
+| **테마별 그림** | 중립 팔레트로 안 되는 그림(손그림처럼 진한 잉크 선이 핵심인 것)을 라이트용과 다크용 두 장으로 넣는 방식. `<img class="only-light">` + `<img class="only-dark">`, CSS 는 `src/layouts/Layout.astro`, 두 장은 `scripts/sketch-theme.py` 가 만든다. `.claude/rules/figures.md` | |
+
+### 작업 규칙
+
+| 이름 | 뜻 | 옛 이름(쓰지 않는다) |
+|---|---|---|
+| **규칙 파일** | `.claude/rules/` 의 마크다운 파일. 맨 위 `paths` 에 맞는 파일을 Read, Edit, Write 로 다룰 때만 Claude Code 가 읽는다(항상 읽히는 `CLAUDE.md` 와 다르다). 글은 `writing.md`, 그림은 `figures.md`, 사이트 코드는 `site.md`. `CLAUDE.md` 3절. Claude Code 문서의 이름은 path-scoped rules 이고, 「규칙 파일」은 내가 정했다(2026-12-10) | |
 
 ### 작업 기록
 
@@ -90,3 +96,4 @@
 고침(2026-12-10): 「장비와 엔진」 절을 더했다(weight streaming, 전문가 캐시, 계산 라이브러리).
 고침(2026-12-10): 「작업 로그」, 「작업 파일」, 「작업 등록부」를 더했다(current_tasks.md 를 나누고 작업 파일을 도입). 「원본」 행의 07-24 항목 가리킴을 작업 로그로 고쳤다.
 고침(2026-12-10): 「`_map.md`」 행에 git 추적 안 함을 더했다.
+고침(2026-12-10): `CLAUDE.md` 3절, 4절을 규칙 파일 셋으로 옮겨서 「§3.0」「§3.5」「§4」 가리킴을 규칙 파일로 고치고, 「작업 규칙」 절과 「규칙 파일」을 더했다.
