@@ -2,14 +2,14 @@
 title: "같은 장비, 같은 모델인데 엔진만 바꿔도 두 배 — llama.cpp, Strata, Basalt, Splash를 써 보고 고른 조합"
 date: 2026-12-31
 tags: [LLM, 로컬LLM, 온프레미스, 추론엔진, MoE, 추측디코딩, 벤치마크]
-canonical_url: https://daehyoung.github.io/blog/local-llm-speed/02-inference-engines-best-combo/
+canonical_url: https://daehyoung.github.io/blog/local-llm-speed/01-inference-engines-best-combo/
 license: CC BY-NC 4.0
 series: "로컬 LLM을 더 빠르게 — 속도를 2배로"
-series_order: 2
+series_order: 1
 description: "로컬 LLM의 속도는 장비와 모델만으로 정해지지 않는다. 같은 장비에서 같은 모델을 돌려도 추론 엔진에 따라 생성 속도가 두 배 넘게 달라졌다. llama.cpp, Strata, Basalt, Splash 네 엔진을 장비 넷에서 써 본 측정값과, 그래서 지금 장비마다 어떤 엔진과 설정으로 서비스하고 있는지를 정리한다."
 ---
 
-> 📚 시리즈 「로컬 LLM을 더 빠르게 — 속도를 2배로」 2편입니다. 앞 편은 [1편 · 다음 토큰을 미리 짐작하고 한꺼번에 검산한다](/blog/local-llm-speed/01-draft-token-speedup/)입니다.
+> 📚 시리즈 「로컬 LLM을 더 빠르게 — 속도를 2배로」 1편입니다. 다음 편은 [2편 · 다음 토큰을 미리 짐작하고 한꺼번에 검산한다](/blog/local-llm-speed/02-draft-token-speedup/)입니다.
 
 로컬 LLM을 돌릴 때 속도를 올리려면 보통 장비를 바꾸거나 더 작은 양자화 파일을 고릅니다. 그런데 지난 석 주 동안 장비 넷에서 엔진을 바꿔 가며 재 보니, 장비와 모델 파일을 그대로 두고 **추론 엔진만 바꿔도** 생성 속도가 두 배 넘게 달라졌습니다. 16GB 그래픽 카드 한 장에서 Qwen4 35B-A3B가 초당 96토큰에서 243토큰이 됐고, Mac Studio에서는 초당 100토큰에서 324토큰이 됐습니다.
 
@@ -123,7 +123,7 @@ llama.cpp에서 Qwen4에 요청 4개를 동시에 보내면 합계가 초당 197
 
 ### 초안이 늘 이득은 아니다
 
-초안이 무엇이고 왜 빨라지는지는 [1편](/blog/local-llm-speed/01-draft-token-speedup/)에서 다뤘습니다. 여기서는 잰 값만 봅니다.
+초안이 무엇이고 왜 빨라지는지는 [2편](/blog/local-llm-speed/02-draft-token-speedup/)에서 다룹니다. 여기서는 잰 값만 봅니다.
 
 위 표에서 초안을 켜면 대개 1.4\~1.6배가 됐지만, Mistral 5 Nano는 달랐습니다. Mac Studio의 llama.cpp에서 MTP를 켜도 80.5에서 81.6으로 거의 그대로였고(초안 토큰의 절반만 받아들여졌습니다), 노트북의 Strata에서는 전용 초안을 켜자 33.6에서 32.6으로 오히려 조금 내려갔습니다. 그래서 두 장비 모두 초안 없이 서비스합니다.
 
@@ -178,5 +178,5 @@ Muse Glimmer 1.5 30B는 Splash로 옮겨서 얻은 것이 가장 큰 모델입�
 
 #### 📚 시리즈 내비게이션
 
-- **이전 편:** [1편 · 다음 토큰을 미리 짐작하고 한꺼번에 검산한다 — 추측 디코딩의 원리](/blog/local-llm-speed/01-draft-token-speedup/)
-- **2편 (지금):** 같은 장비, 같은 모델인데 엔진만 바꿔도 두 배 — llama.cpp, Strata, Basalt, Splash를 써 보고 고른 조합 ← 현재 글
+- **1편 (지금):** 같은 장비, 같은 모델인데 엔진만 바꿔도 두 배 — llama.cpp, Strata, Basalt, Splash를 써 보고 고른 조합 ← 현재 글
+- **다음 편:** [2편 · 다음 토큰을 미리 짐작하고 한꺼번에 검산한다 — 추측 디코딩의 원리](/blog/local-llm-speed/02-draft-token-speedup/)

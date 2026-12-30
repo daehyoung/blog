@@ -2,14 +2,14 @@
 title: "다음 토큰을 미리 짐작하고 한꺼번에 검산한다 — n-gram, MTP, DFlash 등 draft를 사용한 토큰 생성 가속 원리(추측 디코딩)"
 date: 2026-12-31
 tags: [LLM, 로컬LLM, 추론, 추측디코딩, MTP, DFlash, n-gram, 트랜스포머]
-canonical_url: https://daehyoung.github.io/blog/local-llm-speed/01-draft-token-speedup/
+canonical_url: https://daehyoung.github.io/blog/local-llm-speed/02-draft-token-speedup/
 license: CC BY-NC 4.0
 series: "로컬 LLM을 더 빠르게 — 속도를 2배로"
-series_order: 1
+series_order: 2
 description: "LLM은 토큰 하나를 낼 때마다 모델 전체를 한 번 돌린다. 뒤 토큰 몇 개를 초안(draft)으로 미리 짐작해 두고 본 모델이 한 번에 검산하게 하면 돌리는 횟수가 줄어든다. MTP와 DFlash가 모두 이 원리 위에 있다. 앞 토큰이 있어야 다음 토큰을 계산할 수 있는데 어떻게 여러 개를 한 번에 확인하는지, 틀린 짐작은 어떻게 알아내는지, 왜 비용이 거의 늘지 않는지를 예 하나로 따라가 본다."
 ---
 
-> 📚 시리즈 「로컬 LLM을 더 빠르게 — 속도를 2배로」 1편입니다. 다음 편은 [2편 · 같은 장비, 같은 모델인데 엔진만 바꿔도 두 배](/blog/local-llm-speed/02-inference-engines-best-combo/)입니다.
+> 📚 시리즈 「로컬 LLM을 더 빠르게 — 속도를 2배로」 2편입니다. 앞 편은 [1편 · 같은 장비, 같은 모델인데 엔진만 바꿔도 두 배](/blog/local-llm-speed/01-inference-engines-best-combo/)입니다.
 
 로컬 LLM을 설치해서 쓰다 보면 속도가 느립니다. 그런데 같은 모델을 쓰는 다른 사람들은 속도가 두 배씩 나온다고 합니다. 장비 사양도 나와 비슷한데 말입니다. 내가 뭔가 잘못 설정한 것일까 고민한 적이 있습니다. 찾아보면 사람들이 MTP니 DFlash니 초안 모델이니 하는 말을 하는데, 무슨 말인지 하나도 알아들을 수가 없었습니다.
 
@@ -154,5 +154,5 @@ flowchart LR
 
 #### 📚 시리즈 내비게이션
 
-- **1편 (지금):** 다음 토큰을 미리 짐작하고 한꺼번에 검산한다 — 추측 디코딩의 원리 ← 현재 글
-- **다음 편:** [2편 · 같은 장비, 같은 모델인데 엔진만 바꿔도 두 배 — llama.cpp, Strata, Basalt, Splash를 써 보고 고른 조합](/blog/local-llm-speed/02-inference-engines-best-combo/)
+- **이전 편:** [1편 · 같은 장비, 같은 모델인데 엔진만 바꿔도 두 배 — llama.cpp, Strata, Basalt, Splash를 써 보고 고른 조합](/blog/local-llm-speed/01-inference-engines-best-combo/)
+- **2편 (지금):** 다음 토큰을 미리 짐작하고 한꺼번에 검산한다 — 추측 디코딩의 원리 ← 현재 글
