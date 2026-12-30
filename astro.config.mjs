@@ -11,6 +11,8 @@ export default defineConfig({
   redirects: {
     '/local-models/01-csat-math': '/blog/local-llm-csat/00-overview/',
     '/local-models/02-coding-and-agent': '/blog/local-llm-agent/00-overview/',
+    // 단독 글로 2026-12-31 에 냈다가 같은 날 시리즈 「로컬 LLM을 더 빠르게」 1편으로 옮겼다
+    '/draft-token-speedup': '/blog/local-llm-speed/01-draft-token-speedup/',
   },
   // ```mermaid 코드블록을 다이어그램으로 렌더 (다크모드 data-theme 자동 연동)
   integrations: [mermaid({ theme: 'default', autoTheme: true })],

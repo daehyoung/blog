@@ -2,10 +2,14 @@
 title: "다음 토큰을 미리 짐작하고 한꺼번에 검산한다 — n-gram, MTP, DFlash 등 draft를 사용한 토큰 생성 가속 원리(추측 디코딩)"
 date: 2026-12-31
 tags: [LLM, 로컬LLM, 추론, 추측디코딩, MTP, DFlash, n-gram, 트랜스포머]
-canonical_url: https://daehyoung.github.io/blog/draft-token-speedup/
+canonical_url: https://daehyoung.github.io/blog/local-llm-speed/01-draft-token-speedup/
 license: CC BY-NC 4.0
+series: "로컬 LLM을 더 빠르게 — 속도를 2배로"
+series_order: 1
 description: "LLM은 토큰 하나를 낼 때마다 모델 전체를 한 번 돌린다. 뒤 토큰 몇 개를 초안(draft)으로 미리 짐작해 두고 본 모델이 한 번에 검산하게 하면 돌리는 횟수가 줄어든다. MTP와 DFlash가 모두 이 원리 위에 있다. 앞 토큰이 있어야 다음 토큰을 계산할 수 있는데 어떻게 여러 개를 한 번에 확인하는지, 틀린 짐작은 어떻게 알아내는지, 왜 비용이 거의 늘지 않는지를 예 하나로 따라가 본다."
 ---
+
+> 📚 시리즈 「로컬 LLM을 더 빠르게 — 속도를 2배로」 1편입니다. 다음 편은 [2편 · 같은 장비, 같은 모델인데 엔진만 바꿔도 두 배](/blog/local-llm-speed/02-inference-engines-best-combo/)입니다.
 
 로컬 LLM을 설치해서 쓰다 보면 속도가 느립니다. 그런데 같은 모델을 쓰는 다른 사람들은 속도가 두 배씩 나온다고 합니다. 장비 사양도 나와 비슷한데 말입니다. 내가 뭔가 잘못 설정한 것일까 고민한 적이 있습니다. 찾아보면 사람들이 MTP니 DFlash니 초안 모델이니 하는 말을 하는데, 무슨 말인지 하나도 알아들을 수가 없었습니다.
 
@@ -24,8 +28,8 @@ LLM은 지금까지의 글을 읽고 다음에 올 토큰 하나를 냅니다. �
 
 느린 곳은 ②입니다. 그런데 느린 까닭이 곱셈이 많아서가 아닙니다. 이 단계에서 GPU가 처리하는 것은 [**가중치 전체, 입력 한 칸**]입니다. 수십 GB의 가중치를 메모리에서 끝까지 읽어 와서 고작 벡터 하나에 곱합니다. GPU의 연산 장치는 그 정도 곱셈은 금방 끝내고 다음 가중치가 도착하기를 기다립니다. 병목이 GPU의 연산 능력이 아니라 가중치를 읽어 오는 메모리 대역폭에 있는 것입니다. 초당 낼 수 있는 토큰 수가 대략 「메모리 대역폭 ÷ 모델 크기」로 정해지고, 같은 모델을 더 작게 양자화하면 빨라지는 것도 그래서입니다.
 
-<img class="only-light" src="/blog/draft-token-speedup/vram-gpu-bottleneck-light.svg" alt="토큰 하나를 낼 때 VRAM과 GPU 사이를 지나는 것은 가중치 수십에서 수백 GB와 입력 토큰 수십 KB다. GPU는 VRAM에서 가중치 전체를 읽어 오고 다음 토큰 하나를 돌려준다. 병목은 연산이 아니라 가중치를 읽어 오는 길이다">
-<img class="only-dark" src="/blog/draft-token-speedup/vram-gpu-bottleneck-dark.svg" alt="토큰 하나를 낼 때 VRAM과 GPU 사이를 지나는 것은 가중치 수십에서 수백 GB와 입력 토큰 수십 KB다. GPU는 VRAM에서 가중치 전체를 읽어 오고 다음 토큰 하나를 돌려준다. 병목은 연산이 아니라 가중치를 읽어 오는 길이다">
+<img class="only-light" src="/blog/local-llm-speed/vram-gpu-bottleneck-light.svg" alt="토큰 하나를 낼 때 VRAM과 GPU 사이를 지나는 것은 가중치 수십에서 수백 GB와 입력 토큰 수십 KB다. GPU는 VRAM에서 가중치 전체를 읽어 오고 다음 토큰 하나를 돌려준다. 병목은 연산이 아니라 가중치를 읽어 오는 길이다">
+<img class="only-dark" src="/blog/local-llm-speed/vram-gpu-bottleneck-dark.svg" alt="토큰 하나를 낼 때 VRAM과 GPU 사이를 지나는 것은 가중치 수십에서 수백 GB와 입력 토큰 수십 KB다. GPU는 VRAM에서 가중치 전체를 읽어 오고 다음 토큰 하나를 돌려준다. 병목은 연산이 아니라 가중치를 읽어 오는 길이다">
 
 비효율은 여기에 있습니다. 토큰 네 개를 쓰려면 ①\~④를 네 번 돌아야 하고, 그때마다 같은 가중치 전체를 처음부터 다시 읽습니다.
 
@@ -36,10 +40,10 @@ LLM은 지금까지의 글을 읽고 다음에 올 토큰 하나를 냅니다. �
 [가중치 전체, 입력 1칸] → 서울
 ```
 
-<img class="only-dark" src="/blog/draft-token-speedup/neural-network-layers-dark.svg" alt="딥러닝 신경망 손그림. 동그라미는 값이고 선은 가중치다. 층과 층 사이의 선 묶음마다 VRAM에 있는 그 층의 가중치를 GPU로 가져온다">
-<img class="only-light" src="/blog/draft-token-speedup/neural-network-layers-light.svg" alt="딥러닝 신경망 손그림. 동그라미는 값이고 선은 가중치다. 층과 층 사이의 선 묶음마다 VRAM에 있는 그 층의 가중치를 GPU로 가져온다">
-<img class="only-dark" src="/blog/draft-token-speedup/layer-as-matrix-dark.svg" alt="신경망의 층 하나를 행렬로 본 그림. 입력 셋과 출력 넷을 잇는 선 열두 개가 4x3 가중치 행렬의 칸 하나씩이고, 출력 하나로 들어가는 선 셋이 행렬의 한 행이다">
-<img class="only-light" src="/blog/draft-token-speedup/layer-as-matrix-light.svg" alt="신경망의 층 하나를 행렬로 본 그림. 입력 셋과 출력 넷을 잇는 선 열두 개가 4x3 가중치 행렬의 칸 하나씩이고, 출력 하나로 들어가는 선 셋이 행렬의 한 행이다">
+<img class="only-dark" src="/blog/local-llm-speed/neural-network-layers-dark.svg" alt="딥러닝 신경망 손그림. 동그라미는 값이고 선은 가중치다. 층과 층 사이의 선 묶음마다 VRAM에 있는 그 층의 가중치를 GPU로 가져온다">
+<img class="only-light" src="/blog/local-llm-speed/neural-network-layers-light.svg" alt="딥러닝 신경망 손그림. 동그라미는 값이고 선은 가중치다. 층과 층 사이의 선 묶음마다 VRAM에 있는 그 층의 가중치를 GPU로 가져온다">
+<img class="only-dark" src="/blog/local-llm-speed/layer-as-matrix-dark.svg" alt="신경망의 층 하나를 행렬로 본 그림. 입력 셋과 출력 넷을 잇는 선 열두 개가 4x3 가중치 행렬의 칸 하나씩이고, 출력 하나로 들어가는 선 셋이 행렬의 한 행이다">
+<img class="only-light" src="/blog/local-llm-speed/layer-as-matrix-light.svg" alt="신경망의 층 하나를 행렬로 본 그림. 입력 셋과 출력 넷을 잇는 선 열두 개가 4x3 가중치 행렬의 칸 하나씩이고, 출력 하나로 들어가는 선 셋이 행렬의 한 행이다">
 
 한 번 읽어 올 때 GPU는 훨씬 많은 칸을 같이 계산할 여유가 있는데, 한 칸만 계산하고 가중치를 흘려보내는 셈입니다.
 
@@ -55,8 +59,8 @@ LLM은 지금까지의 글을 읽고 다음에 올 토큰 하나를 냅니다. �
 [가중치 전체, [입력 1, 입력 2, 입력 3, 입력 4]] → 답 네 개
 ```
 
-<img class="only-dark" src="/blog/draft-token-speedup/tokens-as-matrix-dark.svg" alt="토큰 네 개를 한꺼번에 계산하는 그림. 4x3 가중치 행렬에 열 하나가 토큰 하나인 3x4 입력 행렬을 곱해 4x4 출력을 얻는다. 가중치는 한 번만 읽는다">
-<img class="only-light" src="/blog/draft-token-speedup/tokens-as-matrix-light.svg" alt="토큰 네 개를 한꺼번에 계산하는 그림. 4x3 가중치 행렬에 열 하나가 토큰 하나인 3x4 입력 행렬을 곱해 4x4 출력을 얻는다. 가중치는 한 번만 읽는다">
+<img class="only-dark" src="/blog/local-llm-speed/tokens-as-matrix-dark.svg" alt="토큰 네 개를 한꺼번에 계산하는 그림. 4x3 가중치 행렬에 열 하나가 토큰 하나인 3x4 입력 행렬을 곱해 4x4 출력을 얻는다. 가중치는 한 번만 읽는다">
+<img class="only-light" src="/blog/local-llm-speed/tokens-as-matrix-light.svg" alt="토큰 네 개를 한꺼번에 계산하는 그림. 4x3 가중치 행렬에 열 하나가 토큰 하나인 3x4 입력 행렬을 곱해 4x4 출력을 얻는다. 가중치는 한 번만 읽는다">
 
 
 입력 한 칸은 가중치에 비하면 아주 작아서, 네 칸으로 늘려도 읽는 양과 시간은 거의 그대로입니다. 그리고 트랜스포머는 원래 입력 칸마다 출력을 하나씩 냅니다. 각 칸은 자기 앞쪽만 보고 「여기까지 읽었을 때 다음에 올 토큰」을 내므로, 뒤에 무엇이 붙어 있든 그 칸의 출력은 달라지지 않습니다.
@@ -144,3 +148,11 @@ flowchart LR
 - llama.cpp의 추측 디코딩 문서: <https://github.com/ggml-org/llama.cpp/blob/master/docs/speculative.md>
 - llama.cpp에 MTP head 지원을 넣은 변경: <https://github.com/ggml-org/llama.cpp/pull/22673>
 - MTP가 실제 시간을 줄이는 조건을 따진 논문: 「Beneath the Tokens: A Performance Engineering Study of Multi-Token Prediction in GPU-Accelerated LLM Inference」, <https://arxiv.org/abs/2609.35188>
+
+
+---
+
+#### 📚 시리즈 내비게이션
+
+- **1편 (지금):** 다음 토큰을 미리 짐작하고 한꺼번에 검산한다 — 추측 디코딩의 원리 ← 현재 글
+- **다음 편:** [2편 · 같은 장비, 같은 모델인데 엔진만 바꿔도 두 배 — llama.cpp, Strata, Basalt, Splash를 써 보고 고른 조합](/blog/local-llm-speed/02-inference-engines-best-combo/)
