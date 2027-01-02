@@ -4,11 +4,11 @@ date: 2026-12-09
 tags: [LLM, 에이전트, 스킬, 프롬프트엔지니어링, 번역, Claude]
 canonical_url: https://daehyoung.github.io/blog/prompt-to-skill/03-procedure-and-results/
 license: CC BY-NC 4.0
-series: "업무 절차서는 원래 프로그램이었다 — AI가 읽는 절차, 스킬"
+series: "업무 자동화 — 스킬 가르치기"
 series_order: 3
 ---
 
-> 📚 시리즈 「업무 절차서는 원래 프로그램이었다 — AI가 읽는 절차, 스킬」 3편입니다. 차례는 [1편](/blog/prompt-to-skill/01-teach-how-to-work/#이-시리즈의-차례)에 있습니다.
+> 📚 시리즈 「업무 자동화 — 스킬 가르치기」 3편입니다. 차례는 [1편](/blog/prompt-to-skill/01-teach-how-to-work/#이-시리즈의-차례)에 있습니다.
 
 [2편](/blog/prompt-to-skill/02-skill-as-program/)에서 본 것처럼 스킬이 프로그램이라면, 그 프로그램을 고치면 결과도 바뀌어야 합니다. 정말 그런지는 재 보면 압니다. tr-agent를 만드는 동안 여러 번 쟀고, 그 기록이 스킬의 [근거 대장](https://github.com/daehyoung/document-translation-skill/blob/main/references/evidence.md)에 규칙마다 번호를 달고 옮겨져 있습니다. 먼저 밝혀 둘 것은 아래 숫자 대부분이 Claude가 아니라 소형 로컬 모델(translategemma-12b, gpt-oss:20b, gemma4:e4b)로 2026년 7\~8월에 잰 값이라는 점입니다.
 

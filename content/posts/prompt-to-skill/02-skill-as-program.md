@@ -4,11 +4,11 @@ date: 2026-12-09
 tags: [LLM, 에이전트, 스킬, 프롬프트엔지니어링, 번역, Claude]
 canonical_url: https://daehyoung.github.io/blog/prompt-to-skill/02-skill-as-program/
 license: CC BY-NC 4.0
-series: "업무 절차서는 원래 프로그램이었다 — AI가 읽는 절차, 스킬"
+series: "업무 자동화 — 스킬 가르치기"
 series_order: 2
 ---
 
-> 📚 시리즈 「업무 절차서는 원래 프로그램이었다 — AI가 읽는 절차, 스킬」 2편입니다. 차례는 [1편](/blog/prompt-to-skill/01-teach-how-to-work/#이-시리즈의-차례)에 있습니다.
+> 📚 시리즈 「업무 자동화 — 스킬 가르치기」 2편입니다. 차례는 [1편](/blog/prompt-to-skill/01-teach-how-to-work/#이-시리즈의-차례)에 있습니다.
 
 스킬을 「자연어로 쓴 프로그램」이라고 부르는 말은 [「AI 시대의 실전 엔지니어링」 부록](/blog/ai-era-engineering/06-appendix-claude-plugins/#스킬은-자연어로-쓴-프로그램이다)에서도 했습니다. 패키지로 묶이고, 버전이 붙고, 설치되고, 모델이 읽어 실행한다는 점에서 그렇다고 했습니다. 여기서는 한 걸음 더 들어가서 그것이 비유가 아니라는 근거를 보이려 합니다. **문서 번역 스킬은 실제로 있던 프로그램을 대신하려고 만든 것**이기 때문입니다.
 
